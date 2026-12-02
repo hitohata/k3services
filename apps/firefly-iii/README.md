@@ -3,7 +3,7 @@
 Firefly III manages personal finances, bills, and recurring transactions at
 `https://firefly-iii.dejima.men`. The official container is pinned to
 `version-6.7.15`; PostgreSQL and its backup client use the official pinned
-`postgres:17.11-trixie` image. Both workloads use plain Kubernetes manifests.
+`postgres:17.12-trixie` image. Both workloads use plain Kubernetes manifests.
 PostgreSQL initializes a dedicated `firefly` database and non-superuser account
 on an empty data volume. The application never receives the administrator password.
 

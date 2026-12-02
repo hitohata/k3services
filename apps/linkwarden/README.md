@@ -45,3 +45,11 @@ credentials already stored in PostgreSQL.
 Link archives are kept on the NAS; PostgreSQL and Meilisearch indices use
 `local-path` storage on `n100`. A daily compressed PostgreSQL dump is retained
 for 14 days on the NAS.
+
+## Database maintenance
+
+The PostgreSQL server remains on its immutable Bitnami 18.6 image digest;
+the backup client is updated to official PostgreSQL 18.7. Meilisearch remains
+on 1.13.3: changing its version requires a supported index upgrade or dump/import,
+not an image-only update. Plan those migrations with a verified database and
+archive backup, and verify the next scheduled database backup after sync.

@@ -22,3 +22,7 @@ vulnerabilities; the existing `deluan/navidrome` image name and tags continue
 to be published. It receives the public HTTPS URL so
 clients and links use the gateway address. Anonymous insights collection is
 disabled.
+
+The backup tools are pinned to SQLite 3.54.1 and Alpine 3.22.8. The SQLite CLI
+uses `-readonly` (the newer CLI rejects the old `-uri` option), matching the
+Jellyfin backup job. Verify the next scheduled backup and test restoring it.

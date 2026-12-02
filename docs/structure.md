@@ -164,7 +164,7 @@ Firefly III replaces Wallos with a fresh installation. Wallos workloads and
 all three PVCs are pruned, and a PostSync hook erases the old NAS backup files.
 Existing subscriptions and data are discarded without migration. Firefly III uses
 the pinned official `version-6.7.15` image and official PostgreSQL
-`17.11-trixie` image, with a dedicated non-superuser application account.
+`17.12-trixie` image, with a dedicated non-superuser application account.
 The operator must supply the SealedSecret from the provided example before
 deployment; credentials are synchronized by a separate wave-0 Application.
 
@@ -661,7 +661,7 @@ with the commands in
 The `nextcloud-db-backup` CronJob runs daily at 02:30 UTC. It runs
 `mariadb-dump --single-transaction --default-character-set=utf8mb4`, compresses
 the result, and retains 14 daily dumps in `/Pi-NAS/nextcloud/backups`.
-The dump client uses the pinned MariaDB 12.3.3 LTS image while the live server
+The dump client uses the pinned MariaDB 12.3.4 LTS image while the live server
 remains on 12.0.2. Bash `pipefail` propagates dump failures; a temporary
 `.partial` file is renamed to `.sql.gz` only after the pipeline succeeds, and
 retention runs only after that rename. Restore using a recent MariaDB client
@@ -739,3 +739,21 @@ Paperless's `document_importer`, and start the deployment again. The SQL dumps
 provide a second database-specific recovery path. Protect against NAS failure
 with NAS snapshots and an offsite copy; the export and SQL dumps share the same
 NAS as the live documents.
+
+## Database maintenance status (2026-12-02)
+
+Authentik, Mealie, Linkwarden, and Forgejo retain their Bitnami PostgreSQL 18.6
+server digest. Authentik and Mealie now explicitly pin the digest observed in
+the running cluster instead of inheriting `latest`. Their backup clients use
+official PostgreSQL 18.7, including Authentik's correction from incompatible
+17.x. Authentik backup failures propagate through gzip; incomplete archives
+are removed, and retention runs only after publishing a complete archive.
+Firefly III's official PostgreSQL server and backup client use 17.12, a
+same-major maintenance update.
+
+Nextcloud's MariaDB 12.0.2 and Redis 8.0.1 images are Bitnami Legacy archives
+without updates. A maintained MariaDB 12.3 LTS deployment needs a planned
+migration to a compatible image/data layout, verified dump/restore and rollback
+copy, rather than a tag-only change. Meilisearch upgrades likewise require a
+supported index migration. These server migrations remain outstanding; no live
+DB upgrade or backup job was run during local validation.

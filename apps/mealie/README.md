@@ -32,3 +32,12 @@ Secret must be named `mealie-postgresql-credentials` in the `mealie` namespace.
 
 See [the system structure guide](../../docs/structure.md) for storage,
 database backup, recovery, and upgrade details.
+
+## Database maintenance
+
+PostgreSQL is explicitly pinned to the immutable digest observed in the
+running cluster on 2026-12-02 (18.6), replacing the chart's moving `latest`.
+The backup client uses official PostgreSQL 18.7. The server remains on its
+existing Bitnami image pending a compatible patch image or a planned migration;
+an official-image replacement requires reviewing its data layout and startup
+scripts. Verify the next scheduled backup and a test restore after sync.

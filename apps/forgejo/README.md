@@ -38,3 +38,12 @@ kubeseal \
 
 Never commit the plaintext Secret. Changing database credentials in the
 SealedSecret alone does not rotate credentials already stored in PostgreSQL.
+
+## Database maintenance
+
+The PostgreSQL server remains on its immutable Bitnami 18.6 image digest;
+the backup client uses official PostgreSQL 18.7. A newer official PostgreSQL
+server image cannot replace Bitnami in place without adapting the data layout
+and startup scripts. Verify the next backup and a test restore after sync.
+
+The backup archive container uses Alpine 3.22.8, a same-branch patch update.

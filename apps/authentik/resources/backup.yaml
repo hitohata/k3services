@@ -36,15 +36,19 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: docker.io/library/postgres:17.11-trixie
+              image: docker.io/library/postgres:18.7-trixie
               imagePullPolicy: IfNotPresent
               command:
-                - /bin/sh
+                - /bin/bash
                 - -ec
               args:
                 - |
+                  set -o pipefail
                   archive="/backups/authentik-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
-                  pg_dump --host=authentik-postgresql --username=authentik --format=plain authentik | gzip > "$archive"
+                  partial="${archive}.partial"
+                  trap 'rm -f "$partial"' EXIT
+                  pg_dump --host=authentik-postgresql --username=authentik --format=plain authentik | gzip > "$partial"
+                  mv "$partial" "$archive"
                   find /backups -type f -name 'authentik-*.sql.gz' -mtime +13 -delete
               env:
                 - name: PGPASSWORD

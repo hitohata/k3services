@@ -36,3 +36,13 @@ Commit only the generated `credentials.sealed-secret.yaml`. Authentik presents
 the first-run setup for the `akadmin` account at the public URL. PostgreSQL uses
 `local-path` on `n100`; a daily compressed database dump is retained for 14
 days on the NAS.
+
+## Database maintenance
+
+PostgreSQL is pinned to the immutable image digest observed in the running
+cluster on 2026-12-02 (PostgreSQL 18.6). The backup client uses PostgreSQL
+18.7; `pg_dump` 17 cannot back up an 18 server. Backup failures propagate
+through the compression pipeline, and only a successful dump publishes a
+`.sql.gz` archive and runs retention. Verify the next backup and a test restore
+after sync. The Bitnami server image is retained pending an upgrade path that
+preserves its data layout; do not substitute the official image in place.

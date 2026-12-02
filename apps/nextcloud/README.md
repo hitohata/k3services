@@ -36,10 +36,21 @@ scheduled database backup.
 ## Database backup client
 
 The `nextcloud-db-backup` CronJob pins its `mariadb-dump` client to
-`mariadb:12.3.3` (LTS). The live MariaDB server remains pinned to `12.0.2`;
+`mariadb:12.3.4` (LTS). The live MariaDB server remains pinned to `12.0.2`;
 changing a backup client does not upgrade the database. The job uses Bash
 `pipefail` so dump errors fail the job, writes to a `.partial` file, and only
 publishes a `.sql.gz` backup and prunes old dumps after successful compression.
 Use a recent MariaDB client for restores because dumps include a sandbox-mode
 command that older clients and the MySQL client may reject. After syncing,
 check the next scheduled backup and test a restore against MariaDB 12.0.2.
+
+## Database maintenance
+
+MariaDB remains on Bitnami Legacy 12.0.2 and Redis on the chart's Legacy
+8.0.1 image. Legacy images receive no updates. Updating the chart does not
+upgrade these dependencies to maintained images. MariaDB 12.3 LTS requires a
+planned image/data migration with a verified dump, restore rehearsal, preserved
+original PVC, and a maintenance window. Official MariaDB uses `/var/lib/mysql`,
+whereas this Bitnami deployment uses `/bitnami/mariadb`; changing only the image
+is not a migration. Redis is ephemeral but still requires a compatible image
+and startup configuration. These migrations are not implemented by this PR.
