@@ -2,8 +2,8 @@
 
 Homepage provides the service dashboard at `https://homepage.dejima.men` and
 `http://homepage.n100.lan`. Its configuration is stored in `settings.yaml`,
-`services.yaml`, and `bookmarks.yaml` and is mounted into the pinned Homepage
-container image.
+`services.yaml`, and `bookmarks.yaml` and is mounted into the Homepage v2.9.0
+container image pinned in `deployment.yaml` ([official release](https://github.com/gethomepage/homepage/releases/tag/v2.9.0)).
 
 The Productivity group includes Firefly III for personal finance and recurring
 transactions at `https://firefly-iii.dejima.men`.

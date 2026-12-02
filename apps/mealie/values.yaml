@@ -4,7 +4,7 @@ fullnameOverride: mealie
 
 image:
   repository: ghcr.io/mealie-recipes/mealie
-  tag: v3.26.0
+  tag: v3.31.0
   pullPolicy: IfNotPresent
 
 # Keep this NFS-backed web pod flexible.  Prefer a node that does not already

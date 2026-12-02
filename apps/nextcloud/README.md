@@ -25,6 +25,14 @@ Secret named `nextcloud-credentials` in the `nextcloud` namespace.
 See [the system structure guide](../../docs/structure.md) for the deployed
 components, storage layout, backup policy, upgrades, and recovery process.
 
+The Nextcloud Helm chart remains pinned to 9.3.0; the application image is
+explicitly pinned to 35.0.3 so both the Deployment and CronJob use the current
+maintenance release. Chart 9.4.5 includes this image version, while chart 9.4.0
+changes the default object storage from MinIO to Silo. Keep the chart unchanged
+until that chart-level behavior is reviewed. Back up the Nextcloud data and
+database before syncing the app image update, then verify the web UI and next
+scheduled database backup.
+
 ## Database backup client
 
 The `nextcloud-db-backup` CronJob pins its `mariadb-dump` client to

@@ -1,6 +1,13 @@
 # Mealie
 
 Mealie is deployed by the Helm sources declared in `root-app/apps.yaml`.
+The image is pinned to v3.31.0 in `values.yaml`. This release includes security
+fixes ([official release notes](https://github.com/mealie-recipes/mealie/releases/tag/v3.31.0)).
+Requests larger than `MAX_UPLOAD_SIZE_MB` (default 1024 MiB) now fail;
+raise the setting before importing larger backups. Password reset links expire
+after one hour by default. Existing recipe `cookTime` data is migrated to
+`performTime`.
+
 Application settings are in `values.yaml`; PostgreSQL settings are in
 `postgresql-values.yaml`. PostgreSQL remains pinned to `n100` because it uses
 `local-path`; the NFS-backed Mealie application is schedulable on any node and
