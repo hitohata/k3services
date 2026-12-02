@@ -74,7 +74,7 @@ spec:
               mountPath: /media
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:6.4.4.10685-ls318
+          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
           imagePullPolicy: IfNotPresent
           # LinuxServer init starts as root and runs the application as PUID/PGID.
           env:

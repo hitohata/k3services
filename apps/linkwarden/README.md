@@ -1,5 +1,11 @@
 # Linkwarden
 
+The application image is pinned to `v2.17.0`; PostgreSQL and Meilisearch
+versions are unchanged. Review the [release notes](https://github.com/linkwarden/linkwarden/releases/tag/v2.17.0)
+and verify a recent database backup before syncing. Password changes now revoke
+other sessions and access tokens, so extensions and integrations may need to
+sign in again. After sync, check login, search, and link preservation.
+
 Linkwarden, PostgreSQL, and Meilisearch are deployed from this directory.
 PostgreSQL and Meilisearch remain pinned to `n100` because they use
 `local-path`; the NFS-backed Linkwarden web application is schedulable on any

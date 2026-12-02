@@ -1,5 +1,10 @@
 # Authentik
 
+The chart and server/worker images are pinned to `2026.8.7`. Review the
+[release notes](https://docs.goauthentik.io/releases/2026.8/#fixed-in-202687)
+and verify a recent database backup before syncing. After sync, verify login
+and the configured authentication providers.
+
 Authentik is deployed with the official Helm chart and a separately managed
 PostgreSQL database. It is available at `https://authentik.dejima.men` through
 the TLS-terminating gateway and at `http://authentik.n100.lan` on the LAN.

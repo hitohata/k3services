@@ -33,7 +33,7 @@ spec:
         kubernetes.io/hostname: n100
       containers:
         - name: firefly-iii
-          image: docker.io/fireflyiii/core:version-6.7.9
+          image: docker.io/fireflyiii/core:version-6.7.15
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_ENV

@@ -2,7 +2,7 @@
 
 Firefly III manages personal finances, bills, and recurring transactions at
 `https://firefly-iii.dejima.men`. The official container is pinned to
-`version-6.7.9`; PostgreSQL and its backup client use the official pinned
+`version-6.7.15`; PostgreSQL and its backup client use the official pinned
 `postgres:17.11-trixie` image. Both workloads use plain Kubernetes manifests.
 PostgreSQL initializes a dedicated `firefly` database and non-superuser account
 on an empty data volume. The application never receives the administrator password.
@@ -12,6 +12,9 @@ workloads and all three PVCs are pruned; existing subscriptions, database,
 logos, and NAS backups are discarded. There is no data migration or rollback
 copy. The `wallos` Argo CD Application remains only to reconcile deletion and
 run the NAS cleanup hook; see [the retirement guide](../wallos/README.md).
+
+Before upgrading, verify a recent database/upload backup and preserve `APP_KEY`.
+After sync, check login, accounts, attachments, and recurring transactions.
 
 ## Before the first sync
 
@@ -115,6 +118,6 @@ be accounted for when temporarily stopping workloads.
 
 ## Upstream references
 
-- [Pinned Firefly III release](https://github.com/firefly-iii/firefly-iii/releases/tag/v6.7.9)
-- [Pinned environment configuration](https://github.com/firefly-iii/firefly-iii/blob/v6.7.9/.env.example)
+- [Pinned Firefly III release](https://github.com/firefly-iii/firefly-iii/releases/tag/v6.7.15)
+- [Pinned environment configuration](https://github.com/firefly-iii/firefly-iii/blob/v6.7.15/.env.example)
 - [Official Docker deployment](https://github.com/firefly-iii/docker/blob/main/docker-compose.yml)

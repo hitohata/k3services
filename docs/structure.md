@@ -134,7 +134,7 @@ annotation limit.
 | PostgreSQL | Authentik's transactional database | K3s `local-path` PVC on `n100` |
 | Backup CronJob | Daily compressed PostgreSQL dump | NFS backup PVC |
 
-Authentik is rendered from the official Helm chart pinned to `2026.8.3`. Its
+Authentik is rendered from the official Helm chart pinned to `2026.8.7`. Its
 public domain has a supplemental Ingress with a higher route priority that
 sets `X-Forwarded-Proto: https`, ensuring Authentik generates HTTPS API URLs
 even when upstream forwarding loses the original scheme. The public gateway
@@ -163,7 +163,7 @@ StorageClass:
 Firefly III replaces Wallos with a fresh installation. Wallos workloads and
 all three PVCs are pruned, and a PostSync hook erases the old NAS backup files.
 Existing subscriptions and data are discarded without migration. Firefly III uses
-the pinned official `version-6.7.9` image and official PostgreSQL
+the pinned official `version-6.7.15` image and official PostgreSQL
 `17.11-trixie` image, with a dedicated non-superuser application account.
 The operator must supply the SealedSecret from the provided example before
 deployment; credentials are synchronized by a separate wave-0 Application.
