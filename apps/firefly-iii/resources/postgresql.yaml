@@ -46,7 +46,7 @@ spec:
         kubernetes.io/hostname: n100
       containers:
         - name: postgresql
-          image: docker.io/library/postgres:17.11-trixie
+          image: docker.io/library/postgres:17.12-trixie
           imagePullPolicy: IfNotPresent
           env:
             - name: PGDATA

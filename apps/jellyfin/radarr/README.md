@@ -1,5 +1,12 @@
 # Radarr
 
+The LinuxServer image is pinned to `7.0.3.10918-ls329`
+([upstream release](https://github.com/Radarr/Radarr/releases/tag/v7.0.3.10918)).
+This upgrades Radarr from v6 to v7. Before syncing, export a native backup and
+keep it off-node. If rollback is needed after database migrations, restore the
+v6 backup with the previous image rather than reusing the migrated database.
+After sync, check authentication, indexers, download clients, and a movie import.
+
 CPU reservation is 50m with a two-core limit. This keeps the media suite
 schedulable on `n100` while allowing bursts during imports and scans.
 

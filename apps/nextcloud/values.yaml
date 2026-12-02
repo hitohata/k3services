@@ -1,9 +1,8 @@
 replicaCount: 1
 
-# Chart 9.3.0 has not yet released with the Nextcloud 35 image. Pin the
-# application image explicitly so both the main Deployment and CronJob use it.
+# Chart 9.3.0 predates Nextcloud 35; pin the app image for both workloads.
 image:
-  tag: 35.0.2
+  tag: 35.0.3
 
 # Keep this stack off p51, whose local storage is an SD card. MariaDB's
 # local-path PVC is therefore always provisioned on n100.
@@ -228,7 +227,7 @@ extraManifests:
               containers:
                 - name: mariadb-dump
                   # Only the dump client is upgraded; the database server stays pinned.
-                  image: mariadb:12.3.3
+                  image: mariadb:12.3.4
                   command:
                     - /bin/bash
                     - -ec

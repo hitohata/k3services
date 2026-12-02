@@ -1,5 +1,11 @@
 # Vaultwarden
 
+The application and backup job both use `1.37.5`
+([release notes](https://github.com/dani-garcia/vaultwarden/releases/tag/1.37.5)).
+This release validates configuration more strictly and rejects invalid values
+at startup. Verify a recent backup before syncing; afterwards, check client
+login/sync and the next scheduled backup.
+
 Vaultwarden is deployed from the manifests in this directory and is pinned to
 `n100`. The gateway must route `vaultwarden.dejima.men` to Traefik and terminate
 TLS; the web vault and current Bitwarden clients require HTTPS.

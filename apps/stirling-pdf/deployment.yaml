@@ -44,7 +44,7 @@ spec:
         kubernetes.io/hostname: n100
       containers:
         - name: stirling-pdf
-          image: ghcr.io/stirling-tools/stirling-pdf:3.0.0
+          image: ghcr.io/stirling-tools/stirling-pdf:3.5.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -52,6 +52,11 @@ format. The SQLite CLI uses `-readonly`; the newer image rejects the previous
 `-uri` option. After syncing, verify the next scheduled job and test restoring its
 database and archive before relying on the new backup images.
 
+The Jellyfin server image is pinned to 12.4. Before upgrading it, ensure a
+recent full configuration backup exists and is restorable; Jellyfin recommends
+a full backup before upgrades. The [12.4 release](https://github.com/jellyfin/jellyfin/releases/tag/v12.4)
+is a minor release with bug fixes.
+
 Hardware transcoding is intentionally not enabled: the deployment does not
 grant access to host GPU devices. Enable it only after installing an appropriate
 Kubernetes device plugin and confirming the required device permissions.
