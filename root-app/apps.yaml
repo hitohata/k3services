@@ -1,5 +1,5 @@
 # Argo CD CRDs
-# Keep the CRDs aligned with the directly installed Argo CD v3.5.2 controllers.
+# Keep the CRDs aligned with the directly installed Argo CD v3.6.4 controllers.
 # Pruning is intentionally disabled: deleting this Application must never remove
 # cluster API types and their persisted custom resources.
 apiVersion: argoproj.io/v1alpha1
@@ -13,7 +13,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/argoproj/argo-cd.git
-    targetRevision: v3.5.2
+    targetRevision: v3.6.4
     path: manifests/crds
   destination:
     server: https://kubernetes.default.svc
