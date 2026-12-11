@@ -29,6 +29,8 @@ starts. The node must still have capacity for one server pod.
 The Immich server sends machine-learning requests directly to the worker Service
 at `http://immich-machine-learning:3003`. The Kubernetes HPA scales the worker
 between one and three replicas with a target of 750m average CPU usage per pod.
+Workers close HTTP connections after each response so each request gets a
+new chance to use any ready worker.
 Kubernetes prefers to place workers on different nodes and allows them to share
 a node when needed. The model cache uses pod-local ephemeral storage, so model files are
 downloaded again if the pod is replaced. The cache contains no user photos or

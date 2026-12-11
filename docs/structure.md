@@ -310,7 +310,9 @@ This preserves the paths recorded in the Immich database. The
 claims; it must not replace the static migration claims.
 
 The Immich server sends machine-learning requests directly to the worker Service
-on port 3003. The Kubernetes HPA scales from one to three replicas with a target
+on port 3003. Workers close HTTP connections after each response so subsequent
+requests can reach a different ready worker. The Kubernetes HPA scales from
+one to three replicas with a target
 of 750m average CPU usage per pod. Kubernetes prefers to place workers on
 different nodes and allows them to share a node when needed. The pod-local model
 cache is discarded

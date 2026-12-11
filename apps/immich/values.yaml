@@ -96,6 +96,9 @@ machine-learning:
         main:
           image:
             tag: v3.4.1
+          env:
+            # Let the Service choose an endpoint for each inference request.
+            MACHINE_LEARNING_HTTP_KEEPALIVE_TIMEOUT_S: "0"
           resources:
             requests:
               cpu: 250m
