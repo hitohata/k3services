@@ -26,9 +26,11 @@ Server upgrades stop the old pod before starting its replacement
 pods on `n100` during a rollout and causes a brief outage while the replacement
 starts. The node must still have capacity for one server pod.
 
-The machine-learning worker remains running so face detection and other model
-requests do not wait for a scale-up cold start. KEDA keeps its minimum at one
-replica. The model cache uses pod-local ephemeral storage, so model files are
+The Immich server sends machine-learning requests directly to the worker Service
+at `http://immich-machine-learning:3003`. The Kubernetes HPA scales the worker
+between one and three replicas with a target of 750m average CPU usage per pod.
+Kubernetes prefers to place workers on different nodes and allows them to share
+a node when needed. The model cache uses pod-local ephemeral storage, so model files are
 downloaded again if the pod is replaced. The cache contains no user photos or
 recognition results.
 

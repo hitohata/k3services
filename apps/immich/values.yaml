@@ -24,7 +24,7 @@ controllers:
                 name: immich-credentials
                 key: db-password
           REDIS_HOSTNAME: immich-valkey
-          IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning-keda-proxy:8080
+          IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
           UPLOAD_LOCATION: /data
           TZ: America/Vancouver
         securityContext:
@@ -78,6 +78,17 @@ server:
                 identifier: main
 
 machine-learning:
+  defaultPodOptions:
+    affinity:
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: immich
+                  app.kubernetes.io/name: machine-learning
   controllers:
     main:
       replicas: 1

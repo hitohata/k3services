@@ -283,7 +283,7 @@ Bitnami Helm source within the same Argo CD Application.
 | Component | Purpose | Storage |
 | --- | --- | --- |
 | Immich server | Photo and video management at `https://immich.dejima.men`; direct LAN alias `http://immich.n100.lan` | Existing NFS media directory |
-| Machine learning | Facial recognition and smart search; KEDA keeps one worker available on any eligible node | Pod-local ephemeral model cache; models are downloaded again after pod replacement |
+| Machine learning | Facial recognition, smart search, and OCR with one to three workers on eligible nodes | Pod-local ephemeral model cache; models are downloaded again after pod replacement |
 | PostgreSQL | Immich metadata and asset paths | K3s `local-path` PVC on `n100` |
 | Valkey | Ephemeral queue and cache | None |
 
@@ -309,8 +309,11 @@ This preserves the paths recorded in the Immich database. The
 `nfs-client-immich` StorageClass is reserved for future Immich-specific NFS
 claims; it must not replace the static migration claims.
 
-KEDA's HTTP interceptor routes machine-learning requests while one worker stays
-available on any eligible cluster node. The pod-local model cache is discarded
+The Immich server sends machine-learning requests directly to the worker Service
+on port 3003. The Kubernetes HPA scales from one to three replicas with a target
+of 750m average CPU usage per pod. Kubernetes prefers to place workers on
+different nodes and allows them to share a node when needed. The pod-local model
+cache is discarded
 when the worker pod is replaced, so models are downloaded again as needed.
 
 ## Vaultwarden components

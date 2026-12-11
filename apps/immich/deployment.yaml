@@ -235,47 +235,21 @@ spec:
       port: 6379
       targetPort: valkey
 ---
-# Immich sends machine-learning requests through the HTTP interceptor. KEDA
-# keeps one worker running so requests do not wait for a scale-up from zero.
-apiVersion: v1
-kind: Service
-metadata:
-  name: immich-machine-learning-keda-proxy
-spec:
-  type: ExternalName
-  externalName: keda-add-ons-http-interceptor-proxy.keda.svc.cluster.local
-  ports:
-    - name: http
-      port: 8080
-      protocol: TCP
----
-apiVersion: http.keda.sh/v1beta1
-kind: InterceptorRoute
-metadata:
-  name: immich-machine-learning
-spec:
-  target:
-    service: immich-machine-learning
-    port: 3003
-  rules:
-    - hosts:
-        - immich-machine-learning-keda-proxy
-  scalingMetric:
-    concurrency:
-      targetValue: 1
----
-apiVersion: keda.sh/v1alpha1
-kind: ScaledObject
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
 metadata:
   name: immich-machine-learning
 spec:
   scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
     name: immich-machine-learning
-  minReplicaCount: 1
-  maxReplicaCount: 1
-  cooldownPeriod: 600
-  triggers:
-    - type: external-push
-      metadata:
-        scalerAddress: keda-add-ons-http-external-scaler.keda:9090
-        interceptorRoute: immich-machine-learning
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: AverageValue
+          averageValue: 750m
