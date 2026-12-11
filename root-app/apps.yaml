@@ -885,8 +885,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
 spec:
   project: default
-  # KEDA owns this Deployment's replica count. Ignoring only that field keeps
-  # Argo CD self-heal from reversing KEDA scale-to-zero decisions.
+  # The HPA manages the machine-learning replica count.
   ignoreDifferences:
     - group: apps
       kind: Deployment
