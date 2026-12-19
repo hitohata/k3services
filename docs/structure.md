@@ -14,7 +14,7 @@ removing a cluster API type can also remove its custom resources.
 root-app/apps.yaml
 ├── infrastructure/nfs-provisioner     NFS dynamic provisioning
 ├── infrastructure/traefik/            trusted forwarded headers for K3s Traefik
-├── apps/keda/                          event-driven autoscaling and HTTP interception
+├── apps/keda/                          temporary retirement package
 ├── apps/authentik/                    identity and access management
 ├── apps/firefly-iii/
 │   ├── resources/                      application, PostgreSQL, uploads, cron, ingress and backups
@@ -61,7 +61,7 @@ root-app/apps.yaml
 │   └── jellyseerr/                     Seerr request portal
 ├── apps/immich/
 │   ├── values.yaml                     official Immich Helm configuration
-│   └── deployment.yaml                 PostgreSQL, migration, and KEDA resources
+│   └── deployment.yaml                 PostgreSQL, migration, and HPA resources
 ├── apps/stirling-pdf/
 │   └── deployment.yaml                 application, configuration storage, service and ingress
 ├── apps/n8n/
@@ -98,33 +98,16 @@ scheme for ingress workloads without enabling insecure forwarded-header trust.
 Changing this configuration rolls out Traefik and briefly interrupts ingress
 traffic.
 
-Traefik also permits `ExternalName` Ingress backends. This allows an Ingress
-in an application namespace to reach the KEDA HTTP interceptor in the `keda`
-namespace. Only Stirling PDF uses this mechanism currently.
+The ExternalName Ingress backend override has been removed as part of KEDA
+retirement.
 
-## KEDA components
+## KEDA retirement
 
-| Component | Purpose | Storage |
-| --- | --- | --- |
-| KEDA | Creates autoscaling resources and supplies external metrics to Kubernetes HPA | None |
-| KEDA HTTP Add-on | Intercepts HTTP traffic, reports demand, and holds cold-start requests | None |
-
-KEDA core and its HTTP Add-on run in the `keda` namespace. The HTTP interceptor
-and the Add-on's operator and scaler prefer p41, with other eligible nodes
-retained as fallback. These stateless Pods reserve 750m CPU in total; placing
-them on p41 provides n100 headroom for the replicated-storage pilot. The
-HTTP interceptor
-keeps one replica running for the initial proof-of-concept. Stirling PDF's
-Ingress targets an `ExternalName` bridge to that interceptor; the interceptor
-then forwards matching requests to Stirling's ordinary Service. KEDA scales
-the Stirling PDF Deployment to zero after 30 minutes with no HTTP demand and
-scales it to at most one replica. A first request after scale-down may wait for
-the application to start; the interceptor's readiness timeout is seven minutes.
-Argo CD ignores `/spec/replicas` on KEDA-managed Deployments so its self-heal
-does not reverse KEDA's scale-to-zero decisions. The KEDA Application uses
-server-side apply without client-side migration so
-its large ScaledJob CRD can be created without exceeding Kubernetes' apply
-annotation limit.
+Stirling PDF runs continuously with one replica, and its Ingress targets its
+own Service directly. Immich machine learning uses a standard Kubernetes HPA.
+KEDA and its HTTP Add-on remain as manually synchronized empty Applications
+until their tracked resources are pruned in dependency order. See the
+[retirement guide](../apps/keda/README.md) for the cleanup sequence.
 
 ## Authentik components
 
@@ -516,7 +499,8 @@ gateway; Paperless is configured to trust the forwarded HTTPS scheme.
 | --- | --- | --- |
 | Stirling PDF | PDF editing and conversion at `https://stirling-pdf.dejima.men`; direct LAN alias `http://stirling-pdf.n100.lan` | K3s `local-path` configuration PVC; NAS saved-file PVC |
 
-Stirling PDF is pinned to `n100`. Its configuration, user database, and
+Stirling PDF runs continuously with one replica on `n100`. Both Ingress
+routes forward directly to its Service. Its configuration, user database, and
 settings saved from the web UI persist on `local-path`. Saved documents use a
 separate 20 Gi `nfs-client-stirling-pdf` PVC, allowing authenticated users to
 access them across browser sessions and share individual files with other

@@ -477,7 +477,8 @@ spec:
       prune: true
       selfHeal: true
 ---
-# keda
+# KEDA retirement. Manually prune after Stirling PDF and the HTTP add-on are
+# migrated/removed; see apps/keda/README.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -487,35 +488,18 @@ metadata:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
   project: default
-  sources:
-    - repoURL: https://kedacore.github.io/charts
-      chart: keda
-      targetRevision: 2.20.2
-      helm:
-        releaseName: keda
-        valueFiles:
-          - $values/apps/keda/keda-values.yaml
-    - repoURL: https://github.com/hitohata/k3services
-      targetRevision: HEAD
-      ref: values
+  source:
+    repoURL: https://github.com/hitohata/k3services
+    targetRevision: HEAD
+    path: apps/keda/retirement
   destination:
     server: https://kubernetes.default.svc
     namespace: keda
   syncPolicy:
     automated:
-      prune: true
-      selfHeal: true
-    # The ScaledJob CRD exceeds Kubernetes' client-side apply annotation limit.
-    # Server-side apply records field ownership without storing the full
-    # manifest in kubectl.kubernetes.io/last-applied-configuration.
-    syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-      # Avoid the client-side migration step, which would recreate the same
-      # oversized last-applied annotation before server-side apply can run.
-      - ClientSideApplyMigration=false
+      enabled: false
 ---
-# keda-http-add-on
+# KEDA HTTP Add-on retirement. Manually prune before KEDA core.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -525,26 +509,16 @@ metadata:
     argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
-  sources:
-    - repoURL: https://kedacore.github.io/charts
-      chart: keda-add-ons-http
-      targetRevision: 0.15.0
-      helm:
-        releaseName: keda-add-ons-http
-        valueFiles:
-          - $values/apps/keda/http-add-on-values.yaml
-    - repoURL: https://github.com/hitohata/k3services
-      targetRevision: HEAD
-      ref: values
+  source:
+    repoURL: https://github.com/hitohata/k3services
+    targetRevision: HEAD
+    path: apps/keda/retirement
   destination:
     server: https://kubernetes.default.svc
     namespace: keda
   syncPolicy:
     automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+      enabled: false
 ---
 # nextcloud
 apiVersion: argoproj.io/v1alpha1
@@ -963,14 +937,6 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
-  # KEDA owns this Deployment's replica count. Ignoring only that field keeps
-  # Argo CD self-heal from reversing KEDA scale-to-zero decisions.
-  ignoreDifferences:
-    - group: apps
-      kind: Deployment
-      name: stirling-pdf
-      jsonPointers:
-        - /spec/replicas
   source:
     repoURL: https://github.com/hitohata/k3services
     targetRevision: HEAD
@@ -984,4 +950,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - RespectIgnoreDifferences=true
