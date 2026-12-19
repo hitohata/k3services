@@ -282,7 +282,7 @@ Bitnami Helm source within the same Argo CD Application.
 
 | Component | Purpose | Storage |
 | --- | --- | --- |
-| Immich server | Photo and video management at `https://immich.dejima.men`; direct LAN alias `http://immich.n100.lan` | Existing NFS media directory |
+| Immich server | Photo and video management at `https://immich.dejima.men`; direct LAN alias `http://immich.n100.lan` | Existing NFS media directory; pod-local ephemeral `/cache` |
 | Machine learning | Facial recognition, smart search, and OCR with one to three workers on eligible nodes | Pod-local ephemeral model cache; models are downloaded again after pod replacement |
 | PostgreSQL | Immich metadata and asset paths | K3s `local-path` PVC on `n100` |
 | Valkey | Ephemeral queue and cache | None |

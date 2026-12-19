@@ -14,12 +14,17 @@ The application mounts the existing NAS directories directly:
 
 The official Immich Helm chart (pinned to `0.13.4`) deploys the server and
 machine-learning workloads. The server and machine-learning images are pinned
-to Immich `v3.4.1`. The server runs on `n100`, alongside PostgreSQL. Its NFS
+to Immich `v4.0.0`. The server runs on `n100`, alongside PostgreSQL. Its NFS
 media mount currently fails on `p41`, so keep the server on the node where the
 existing mount works. The ML worker can run on any eligible cluster node.
 PostgreSQL remains on `n100` because its `local-path` storage is node-local.
 The Immich media directory remains NFS-backed so it stays exactly where the
 NixOS service wrote it.
+
+Immich v4 supports the existing PostgreSQL 18 database. The server mounts
+`/cache` using pod-local ephemeral storage for downloadable cache data.
+See the [v4 migration guide](https://immich.app/blog/v4-migration) for breaking
+changes, including the new default ML model revision and mobile app compatibility.
 
 Server upgrades stop the old pod before starting its replacement
 (`maxSurge: 0`, `maxUnavailable: 1`). This avoids requiring CPU for two server
