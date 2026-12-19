@@ -27,8 +27,7 @@ Convert in the container, changing document conversion behavior. Back up the
 `stirling-pdf-config` PVC before upgrading and verify saved files, accounts, and
 conversion workflows afterward.
 
-KEDA scales Stirling PDF to zero after 30 minutes without HTTP requests and
-starts it again when a request arrives. The first request after an idle period
-waits for the pod to start, which can take up to the configured seven-minute
-interceptor readiness timeout. The deployment is intentionally limited to one
-replica because its local configuration PVC is `ReadWriteOnce`.
+Stirling PDF runs continuously with one replica managed by Argo CD. Both
+Ingress routes forward directly to the Stirling PDF Service. Its local
+configuration PVC is `ReadWriteOnce`, so the Deployment uses the Recreate
+strategy. See [KEDA retirement](../keda/README.md) for the migration procedure.
