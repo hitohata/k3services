@@ -17,12 +17,16 @@ at 04:45 UTC and retains 14 backups in
 SHM files, then start the deployment. The music library is not duplicated by
 the backup job because it already resides on the NAS.
 
-The image is pinned to Navidrome 0.65.0. This [release](https://github.com/navidrome/navidrome/releases/tag/v0.65.0) fixes ten security
-vulnerabilities; the existing `deluan/navidrome` image name and tags continue
-to be published. It receives the public HTTPS URL so
+The image is pinned to Navidrome 0.66.0. It receives the public HTTPS URL so
 clients and links use the gateway address. Anonymous insights collection is
 disabled.
 
 The backup tools are pinned to SQLite 3.54.1 and Alpine 3.22.8. The SQLite CLI
 uses `-readonly` (the newer CLI rejects the old `-uri` option), matching the
 Jellyfin backup job. Verify the next scheduled backup and test restoring it.
+
+Before syncing 0.66.0, preserve a verified pre-upgrade database backup. First
+startup converts timestamps to UTC. To roll back, restore that backup before
+starting the old image. Run a full scan after upgrading for metadata fixes.
+Correcting invalid tags can change IDs and lose ratings for affected artists
+without MusicBrainz IDs. See the [migration notes](https://github.com/navidrome/navidrome/releases/tag/v0.66.0).

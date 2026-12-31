@@ -4,7 +4,7 @@ n8n is deployed as a single persistent workflow-automation instance. It is
 available through the TLS-terminating gateway at
 `https://n8n.dejima.men` and directly on the LAN at `http://n8n.n100.lan`.
 
-The application image is pinned to n8n 3.6.5. Task runners are explicitly
+The application image is pinned to n8n 3.7.9. Task runners are explicitly
 enabled.
 
 Before the v3 rollout, back up the full `n8n-data` PVC. After syncing, verify
