@@ -477,49 +477,6 @@ spec:
       prune: true
       selfHeal: true
 ---
-# KEDA retirement. Manually prune after Stirling PDF and the HTTP add-on are
-# migrated/removed; see apps/keda/README.md.
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: keda
-  namespace: argocd
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/hitohata/k3services
-    targetRevision: HEAD
-    path: apps/keda/retirement
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: keda
-  syncPolicy:
-    automated:
-      enabled: false
----
-# KEDA HTTP Add-on retirement. Manually prune before KEDA core.
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: keda-http-add-on
-  namespace: argocd
-  annotations:
-    argocd.argoproj.io/sync-wave: "0"
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/hitohata/k3services
-    targetRevision: HEAD
-    path: apps/keda/retirement
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: keda
-  syncPolicy:
-    automated:
-      enabled: false
----
 # nextcloud
 apiVersion: argoproj.io/v1alpha1
 kind: Application

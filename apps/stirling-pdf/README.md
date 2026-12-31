@@ -30,4 +30,4 @@ conversion workflows afterward.
 Stirling PDF runs continuously with one replica managed by Argo CD. Both
 Ingress routes forward directly to the Stirling PDF Service. Its local
 configuration PVC is `ReadWriteOnce`, so the Deployment uses the Recreate
-strategy. See [KEDA retirement](../keda/README.md) for the migration procedure.
+strategy.
