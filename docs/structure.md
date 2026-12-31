@@ -14,7 +14,6 @@ removing a cluster API type can also remove its custom resources.
 root-app/apps.yaml
 ├── infrastructure/nfs-provisioner     NFS dynamic provisioning
 ├── infrastructure/traefik/            trusted forwarded headers for K3s Traefik
-├── apps/keda/                          temporary retirement package
 ├── apps/authentik/                    identity and access management
 ├── apps/firefly-iii/
 │   ├── resources/                      application, PostgreSQL, uploads, cron, ingress and backups
@@ -98,16 +97,10 @@ scheme for ingress workloads without enabling insecure forwarded-header trust.
 Changing this configuration rolls out Traefik and briefly interrupts ingress
 traffic.
 
-The ExternalName Ingress backend override has been removed as part of KEDA
-retirement.
-
-## KEDA retirement
+## Application scaling
 
 Stirling PDF runs continuously with one replica, and its Ingress targets its
 own Service directly. Immich machine learning uses a standard Kubernetes HPA.
-KEDA and its HTTP Add-on remain as manually synchronized empty Applications
-until their tracked resources are pruned in dependency order. See the
-[retirement guide](../apps/keda/README.md) for the cleanup sequence.
 
 ## Authentik components
 
