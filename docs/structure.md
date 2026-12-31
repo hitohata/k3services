@@ -82,7 +82,7 @@ root-app/apps.yaml
 The root application references the upstream Nextcloud Helm chart and the
 app-specific `apps/nextcloud/values.yaml` through Argo CD multi-source support.
 This requires Argo CD 2.6 or later. The release is pinned to chart version
-`9.3.0`, with the Nextcloud image explicitly pinned to `35.0.3`. The chart
+`9.3.0`, with the Nextcloud image explicitly pinned to `35.0.4`. The chart
 remains unchanged while its newer object-storage defaults are reviewed. Updating
 either is intentional maintenance work: read the chart release notes and upgrade
 Nextcloud by no more than one major version at a time.
@@ -117,7 +117,7 @@ until their tracked resources are pruned in dependency order. See the
 | PostgreSQL | Authentik's transactional database | K3s `local-path` PVC on `n100` |
 | Backup CronJob | Daily compressed PostgreSQL dump | NFS backup PVC |
 
-Authentik is rendered from the official Helm chart pinned to `2026.8.7`. Its
+Authentik is rendered from the official Helm chart pinned to `2026.11.1`. Its
 public domain has a supplemental Ingress with a higher route priority that
 sets `X-Forwarded-Proto: https`, ensuring Authentik generates HTTPS API URLs
 even when upstream forwarding loses the original scheme. The public gateway

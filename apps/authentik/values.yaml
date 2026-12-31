@@ -1,9 +1,12 @@
 fullnameOverride: authentik
 
 global:
+  env:
+    - name: AUTHENTIK_WEB__BASE_URL
+      value: https://authentik.dejima.men
   image:
     repository: ghcr.io/goauthentik/server
-    tag: 2026.8.7
+    tag: 2026.11.1
     pullPolicy: IfNotPresent
 
 authentik:
