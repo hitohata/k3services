@@ -60,6 +60,10 @@ async function snapshot(empty) {
   // The first LiveSync client initializes the remote metadata.
   if (empty) return
   const settings = {
+    // Match the first desktop client. Explicit sync-options take precedence.
+    pathNormalizationVersion:1, handleFilenameCaseSensitive:false,
+    E2EEAlgorithm:"v2", usePathObfuscation:false, idDerivationVersion:0,
+    hashAlg:"xxhash64", chunkSplitterVersion:"v3-rabin-karp", useEden:false,
     ...JSON.parse(process.env.SYNC_OPTIONS || "{}"),
     couchDB_URI:"http://127.0.0.1:15984", couchDB_DBNAME:"obsidian",
     couchDB_USER:"local", couchDB_PASSWORD:"local",
@@ -95,7 +99,11 @@ for (;;) {
       }
     }
   } catch (error) {
-    console.error("Snapshot failed", error.code || error.message.split("\n")[0])
+    // Do not log raw CLI output, which may include private note paths.
+    const reason = error.stderr?.includes("different path identity versions")
+      ? "path identity mismatch: check pathNormalizationVersion"
+      : error.code || error.message.split("\n")[0]
+    console.error("Snapshot failed", reason)
     await sleep(30000)
   }
   await sleep(5000)

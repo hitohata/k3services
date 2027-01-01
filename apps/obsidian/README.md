@@ -64,6 +64,12 @@ directly. Do not add it to the workload Kustomization.
 
 ## Wiki operation
 
+The Wiki defaults match the first desktop client (LiveSync 1.0.59) with
+NFC path identity (pathNormalizationVersion 1), case-insensitive paths,
+E2EE v2 and passphrase-derived IDs. Explicit sync-options take precedence.
+If the CLI reports a path identity mismatch, compare the client and Wiki
+settings before retrying. Do not rebuild the remote database to fix it.
+
 The pinned [CLI](https://github.com/vrtmrz/obsidian-livesync/blob/main/src/apps/cli/README.md)
 runs fetch against an empty vault on startup and after update_seq stays
 unchanged for 30 seconds (5-second sampling). Fetch and build time are extra.
