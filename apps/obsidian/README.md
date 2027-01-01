@@ -6,7 +6,7 @@ Two Argo CD Applications share the obsidian namespace.
 
 CouchDB 3.5.0 runs on a 5 Gi
 Longhorn RWO claim. CouchDB follows the CSI plugin selector
-`storage.dejima.men/longhorn=true`. The Wiki can run on any node and
+`storage.dejima.men/longhorn=true`. The pinned Quartz image requires linux/amd64. The Wiki
 prefers a different host from CouchDB. No node names
 or replica placement are configured here. Manual Git history stays on the
 owner's device. Neither sync nor rendering depends on Forgejo.
@@ -77,6 +77,7 @@ hidden files and symlinks. Supply index.md for a custom home. Otherwise the
 builder adds a home to its temporary copy. Analytics and remote fonts are
 disabled. Nginx serves only the last successful build via a symlink. Failed
 builds retry after a minute. Check fetch and quartz logs on stale content.
+An empty database builds a placeholder home until the first client sync.
 Full snapshots cost more as the vault grows. Monitor the separate emptyDir
 limits (768 Mi CLI, 512 Mi input, 768 Mi for two site builds). Plaintext
 exists on temporary node storage. A new pod must fetch and render again.

@@ -749,7 +749,8 @@ The [Obsidian application](../apps/obsidian/README.md) provides private
 LiveSync at obsidian-sync.dejima.men and an all-notes Quartz site at
 obsidian-wiki.dejima.men. The gateway must restrict both routes to the owner
 and terminate TLS. CouchDB uses longhorn-ssd-ha RWO on nodes labelled for the Longhorn CSI plugin.
-The Wiki rebuilds
+The Wiki requires an amd64 node for Quartz. It serves a placeholder home
+until the first sync and rebuilds
 from encrypted sync data into temporary local storage after 30 seconds
 of inactivity. No Git server is involved. The daily 05:20 UTC backup Job
 shares the database node and keeps 14 CouchDB archives on nfs-client-obsidian
