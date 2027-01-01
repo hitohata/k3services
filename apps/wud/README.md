@@ -47,3 +47,11 @@ sealed Secret.
 The [staged migration](../../infrastructure/longhorn/migration.md) retains
 `wud-store` and copies its contents to `wud-store-longhorn` (1 Gi).
 The alternative deployment prefers p41 with n100 as fallback.
+
+The active Argo CD source is `infrastructure/longhorn/pause-wud` with zero
+replicas. Before running `infrastructure/longhorn/copies/wud.yaml`, confirm
+that the original pod has terminated and no other pod mounts `wud-store`.
+The new claim can remain Pending until the copy Job starts. Copy the whole
+directory, including any SQLite WAL files. Do not resume on the new claim
+until the Job completes successfully. To cancel before cutover, wait for
+the copy pod to release both claims and restore the source to `apps/wud`.
