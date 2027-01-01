@@ -64,6 +64,10 @@ directly. Do not add it to the workload Kustomization.
 
 ## Wiki operation
 
+The single wiki replica releases its CPU reservation before its replacement
+starts. Wiki access pauses during rollouts until the new pod fetches and
+builds the site. CouchDB continues serving sync requests.
+
 The Wiki defaults match the first desktop client (LiveSync 1.0.59) with
 NFC path identity (pathNormalizationVersion 1), case-insensitive paths,
 E2EE v2 and passphrase-derived IDs. Explicit sync-options take precedence.
