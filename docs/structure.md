@@ -739,3 +739,18 @@ migration to a compatible image/data layout, verified dump/restore and rollback
 copy, rather than a tag-only change. Meilisearch upgrades likewise require a
 supported index migration. These server migrations remain outstanding; no live
 DB upgrade or backup job was run during local validation.
+
+## Obsidian
+
+Argo CD tracks `apps/obsidian/secrets` via `obsidian-secrets` (wave 0) and
+`apps/obsidian/resources` via `obsidian` (wave 1) in the same namespace.
+
+The [Obsidian application](../apps/obsidian/README.md) provides private
+LiveSync at obsidian-sync.dejima.men and an all-notes Quartz site at
+obsidian-wiki.dejima.men. The gateway must restrict both routes to the owner
+and terminate TLS. CouchDB uses longhorn-ssd-ha RWO on nodes labelled for the Longhorn CSI plugin.
+The Wiki rebuilds
+from encrypted sync data into temporary local storage after 30 seconds
+of inactivity. No Git server is involved. The daily 05:20 UTC backup Job
+shares the database node and keeps 14 CouchDB archives on nfs-client-obsidian
+at /Pi-NAS/obsidian/obsidian-backups. Keep the E2EE passphrase independently.

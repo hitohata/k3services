@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: obsidian-wiki
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: obsidian-wiki
+  template:
+    metadata:
+      labels:
+        app: obsidian-wiki
+    spec:
+      automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: couchdb
+      containers:
+        - name: fetch
+          image: ghcr.io/vrtmrz/livesync-cli@sha256:3d14dd0581804d832bcc86e55e7fa6dc6f85ea3460f9df0da5b39632de51cb42
+          command: ["node", "/config/fetch.mjs"]
+          env:
+            - name: COUCH_URL
+              value: http://couchdb:5984
+            - name: DB_USER
+              value: obsidian
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: obsidian
+                  key: sync-password
+            - name: PASSPHRASE
+              valueFrom:
+                secretKeyRef:
+                  name: obsidian
+                  key: passphrase
+            - name: SYNC_OPTIONS
+              valueFrom:
+                secretKeyRef:
+                  name: obsidian
+                  key: sync-options
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+            - {name: input, mountPath: /input}
+            - {name: data, mountPath: /data}
+        - name: quartz
+          image: ghcr.io/jackyzha0/quartz@sha256:1d2b3f635caff0223e97dcec1247764f5faf22cf60d0a5774246feabfb8cb490
+          command: ["/bin/sh", "/config/build.sh"]
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1536Mi}
+          volumeMounts:
+            - {name: config, mountPath: /config}
+            - {name: input, mountPath: /input}
+            - {name: site, mountPath: /site}
+        - name: nginx
+          image: nginx:1.30.0-alpine
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /index.html
+              port: 8080
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          volumeMounts:
+            - {name: config, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf}
+            - {name: site, mountPath: /site, readOnly: true}
+      volumes:
+        - name: config
+          configMap:
+            name: obsidian-wiki
+        - name: input
+          emptyDir: {sizeLimit: 512Mi}
+        - name: data
+          emptyDir: {sizeLimit: 768Mi}
+        - name: site
+          emptyDir: {sizeLimit: 768Mi}

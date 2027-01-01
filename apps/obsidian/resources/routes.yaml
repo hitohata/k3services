@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: couchdb
+spec:
+  selector:
+    app: couchdb
+  ports:
+    - port: 5984
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: obsidian-wiki
+spec:
+  selector:
+    app: obsidian-wiki
+  ports:
+    - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: obsidian
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: obsidian-sync.dejima.men
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: couchdb
+                port:
+                  number: 5984
+    - host: obsidian-wiki.dejima.men
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: obsidian-wiki
+                port:
+                  number: 8080
