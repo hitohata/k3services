@@ -10,8 +10,8 @@ after one hour by default. Existing recipe `cookTime` data is migrated to
 
 Application settings are in `values.yaml`; PostgreSQL settings are in
 `postgresql-values.yaml`. PostgreSQL remains pinned to `n100` because it uses
-`local-path`; the NFS-backed Mealie application is schedulable on any node and
-prefers a node that does not already run Mealie or Linkwarden.
+`local-path`; the NFS-backed Mealie application prefers `p51` and can fall back to
+`n100`. Keep `p41` excluded until its NAS mount is verified.
 
 Before syncing the application, create the encrypted database credentials:
 

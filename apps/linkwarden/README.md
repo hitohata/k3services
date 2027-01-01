@@ -8,8 +8,8 @@ sign in again. After sync, check login, search, and link preservation.
 
 Linkwarden, PostgreSQL, and Meilisearch are deployed from this directory.
 PostgreSQL and Meilisearch remain pinned to `n100` because they use
-`local-path`; the NFS-backed Linkwarden web application is schedulable on any
-node and prefers a node that does not already run Mealie or Linkwarden. The web
+`local-path`; the NFS-backed Linkwarden web application prefers `p51` with
+`n100` as fallback pending NAS mount verification on `p41`. The web
 application is available through the TLS-terminating gateway at
 `https://linkwarden.dejima.men`.
 

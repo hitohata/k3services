@@ -127,18 +127,23 @@ spec:
       # The application data is on NFS, so prefer a node that does not already
       # host Mealie or Linkwarden while retaining n100 as a fallback.
       affinity:
-        podAntiAffinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - p51
+                      - n100
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchExpressions:
-                    - key: app.kubernetes.io/name
-                      operator: In
-                      values:
-                        - mealie
-                        - linkwarden
-                topologyKey: kubernetes.io/hostname
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - p51
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch

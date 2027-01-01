@@ -7,22 +7,24 @@ image:
   tag: v3.31.0
   pullPolicy: IfNotPresent
 
-# Keep this NFS-backed web pod flexible.  Prefer a node that does not already
-# run Mealie or Linkwarden, but allow n100 as a fallback when no other node is
-# available.
 affinity:
-  podAntiAffinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - p51
+                - n100
     preferredDuringSchedulingIgnoredDuringExecution:
       - weight: 100
-        podAffinityTerm:
-          labelSelector:
-            matchExpressions:
-              - key: app.kubernetes.io/name
-                operator: In
-                values:
-                  - mealie
-                  - linkwarden
-          topologyKey: kubernetes.io/hostname
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - p51
 
 ingress:
   enabled: true
