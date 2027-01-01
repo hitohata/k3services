@@ -238,8 +238,8 @@ other applications.
 
 PostgreSQL is pinned to `n100` because it uses `local-path`; its live data is
 not stored on the NAS, and the daily database dump is the recovery path. The
-Mealie application and its backup job use NFS and may run on any node. The
-application prefers a node that does not already run Mealie or Linkwarden. The
+Mealie application prefers `p51` with `n100` as fallback. Its NFS backup job
+can run on any eligible node. The
 application data and database backups use the dedicated
 `nfs-client-mealie` StorageClass:
 
@@ -322,7 +322,7 @@ that are unavailable in an insecure HTTP context.
 | --- | --- | --- |
 | IT-Tools | Browser-based utilities at `https://it-tools.dejima.men`; direct LAN alias `http://it-tools.n100.lan` | None |
 
-IT-Tools is a stateless application pinned to `n100`. Its preferences and
+IT-Tools is a stateless application that prefers `p51`. Its preferences and
 favorites remain in the browser, so the deployment does not require a PVC or a
 backup job. The container image is pinned to the upstream stable release rather
 than the moving `latest` tag.
@@ -362,8 +362,8 @@ security-sensitive cluster component.
 | Backup CronJob | Daily compressed PostgreSQL dump | NFS backup PVC |
 
 PostgreSQL and Meilisearch are pinned to `n100` because they use `local-path`.
-The NFS-backed Linkwarden application and backup job may run on any node; the
-application prefers a node that does not already run Mealie or Linkwarden.
+The NFS-backed Linkwarden application prefers `p51` with `n100` as fallback.
+The backup job can run on any eligible node.
 Link archives and database dumps use the dedicated
 `nfs-client-linkwarden` StorageClass, which stores them below the NAS path:
 

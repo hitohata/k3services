@@ -16,6 +16,16 @@ spec:
         app.kubernetes.io/name: it-tools
     spec:
       automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - p51
       securityContext:
         seccompProfile:
           type: RuntimeDefault
