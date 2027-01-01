@@ -11,7 +11,7 @@ read-only and grants only the workload, Pod, and Node access required for
 discovery and image architecture detection.
 
 WUD's SQLite database, discovered-image state, and UI configuration are stored
-on the `wud-store` `local-path` PVC on `n100`. This operational state is not a
+on the `wud-store-longhorn` replicated SSD claim. This operational state is not a
 backup source. The deployment is intentionally pinned to WUD 9.6.0; review
 upstream release notes before changing the image version.
 
@@ -42,16 +42,13 @@ remain `admin`, or be changed before sealing. The configured administrator
 credentials are reapplied on each WUD start, so rotate them by updating the
 sealed Secret.
 
-## Longhorn migration
+## Longhorn placement and rollback
 
-The [staged migration](../../infrastructure/longhorn/migration.md) retains
-`wud-store` and copies its contents to `wud-store-longhorn` (1 Gi).
-The alternative deployment prefers p41 with n100 as fallback.
+Argo CD uses `infrastructure/longhorn/wud` for a single replica on a CSI
+node, preferring p41 with n100 as fallback. Verify health, administrator
+login and image discovery after cutover. The original `wud-store` on n100
+is retained at its migration state. Do not rerun the copy Job.
 
-The active Argo CD source is `infrastructure/longhorn/pause-wud` with zero
-replicas. Before running `infrastructure/longhorn/copies/wud.yaml`, confirm
-that the original pod has terminated and no other pod mounts `wud-store`.
-The new claim can remain Pending until the copy Job starts. Copy the whole
-directory, including any SQLite WAL files. Do not resume on the new claim
-until the Job completes successfully. To cancel before cutover, wait for
-the copy pod to release both claims and restore the source to `apps/wud`.
+To stop writes, switch to `infrastructure/longhorn/pause-wud` and wait for
+the pod to terminate. Reconcile any new SQLite writes before reverting to
+`apps/wud`. See the [migration procedure](../../infrastructure/longhorn/migration.md).
