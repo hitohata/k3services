@@ -43,20 +43,22 @@ const server = http.createServer(async (req, res) => {
 })
 server.listen(15984, "127.0.0.1")
 
-async function sequence() {
+async function databaseInfo() {
   const response = await fetch(new URL(db, remote), {
     headers:{authorization:auth}, signal:AbortSignal.timeout(10000)
   })
   if (!response.ok) throw Error("CouchDB HTTP " + response.status)
-  return (await response.json()).update_seq
+  return response.json()
 }
 
-async function snapshot() {
+async function snapshot(empty) {
   local.clear()
   fs.rmSync("/data/work", {recursive:true, force:true})
   fs.mkdirSync("/data/work")
   fs.rmSync("/input/vault", {recursive:true, force:true})
   fs.mkdirSync("/input/vault")
+  // The first LiveSync client initializes the remote metadata.
+  if (empty) return
   const settings = {
     ...JSON.parse(process.env.SYNC_OPTIONS || "{}"),
     couchDB_URI:"http://127.0.0.1:15984", couchDB_DBNAME:"obsidian",
@@ -74,7 +76,7 @@ if (!process.env.PASSPHRASE) throw Error("Missing LiveSync passphrase")
 let last, pending, since
 for (;;) {
   try {
-    const seq = await sequence()
+    const {update_seq: seq, doc_count} = await databaseInfo()
     if (fs.existsSync("/input/failed")) {
       fs.unlinkSync("/input/failed")
       last = undefined
@@ -85,8 +87,8 @@ for (;;) {
     }
     if (fs.existsSync("/input/ready")) { await sleep(5000); continue }
     if (seq !== last && (last === undefined || Date.now() - since >= 30000)) {
-      await snapshot()
-      if (await sequence() === seq) {
+      await snapshot(doc_count === 0)
+      if ((await databaseInfo()).update_seq === seq) {
         fs.writeFileSync("/input/ready","")
         last = seq
         console.log("Snapshot ready")
