@@ -567,11 +567,10 @@ discarded, without export or migration. See
 
 | Component | Purpose | Storage |
 | --- | --- | --- |
-| WUD | Cluster-wide container image update monitoring at `https://wud.dejima.men`; LAN alias `http://wud.n100.lan` | K3s `local-path` SQLite PVC on `n100` |
+| WUD | Cluster-wide container image update monitoring at `https://wud.dejima.men`; LAN alias `http://wud.n100.lan` | 1 Gi `wud-store-longhorn` SQLite PVC |
 
-WUD is paused for its Longhorn copy. During the pause, monitoring and the
-web UI are unavailable. The original local claim remains on `n100`.
-When running, WUD uses a read-only ClusterRole to discover Deployments,
+WUD prefers `p41` and can run on `n100`. Its previous local claim remains
+on `n100` for rollback. WUD uses a read-only ClusterRole to discover Deployments,
 StatefulSets, DaemonSets, CronJobs, Pods, and Nodes across the cluster. It
 checks the pinned container images hourly and only reports available updates;
 it cannot modify workloads. Its SQLite state is operational data and is not
@@ -761,6 +760,5 @@ at /Pi-NAS/obsidian/obsidian-backups. Keep the E2EE passphrase independently.
 ## WUD and n8n migration
 
 The [Longhorn migration procedure](../infrastructure/longhorn/migration.md)
-keeps each local PVC for rollback. The alternate deployments prefer p41
-and permit n100. p51 does not host these volumes. WUD is at zero replicas.
-n8n continues using local storage.
+retains the old WUD claim. The active WUD overlay uses Longhorn on the two
+SSD nodes. n8n continues using local storage on n100.
