@@ -513,14 +513,13 @@ HTTPS route.
 
 | Component | Purpose | Storage |
 | --- | --- | --- |
-| n8n | Workflow automation at `https://n8n.dejima.men`; LAN alias `http://n8n.n100.lan` | K3s `local-path` data PVC on `n100` |
+| n8n | Workflow automation at `https://n8n.dejima.men`; LAN alias `http://n8n.n100.lan` | 10 Gi `n8n-data-longhorn` PVC |
 
-n8n is paused for migration. The editor and webhooks are offline. The
-original SQLite database, workflows, credential encryption key and execution
-history remain on the local PVC on `n100`. The
+n8n runs as one replica, preferring p41 with n100 as fallback. SQLite,
+workflows, credentials and the encryption key share the Longhorn volume. The
 gateway terminates TLS; n8n is configured with the public HTTPS URL and one
 trusted proxy hop so editor links and webhook callbacks use the correct URL.
-Back up the complete `n8n-data` PVC before a node migration or a destructive
+Back up the complete `n8n-data-longhorn` PVC before a node migration or a destructive
 recreation: its generated encryption key is needed to decrypt saved
 credentials.
 
@@ -762,5 +761,5 @@ at /Pi-NAS/obsidian/obsidian-backups. Keep the E2EE passphrase independently.
 ## WUD and n8n migration
 
 The [Longhorn migration procedure](../infrastructure/longhorn/migration.md)
-retains the old WUD claim. The active WUD overlay uses Longhorn on the two
-SSD nodes. n8n is at zero replicas pending the stopped copy to `n8n-data-longhorn`.
+retains the previous WUD and n8n claims on n100 for rollback. Both active
+deployments use Longhorn on the two SSD nodes.
