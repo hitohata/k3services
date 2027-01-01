@@ -1,0 +1,61 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: copy-wud-store
+  namespace: wud
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: n100
+      containers:
+        - name: copy
+          image: docker.io/alpine:3.22.7
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              test -n "$(ls -A /source)"
+              cd /target
+              for entry in * .[!.]* ..?*; do
+                if [ -e "$entry" ] || [ -L "$entry" ]; then
+                  test "$entry" = lost+found
+                fi
+              done
+              cp -a /source/. /target/
+              sync
+              cd /source
+              for entry in * .[!.]* ..?*; do
+                if [ -e "$entry" ] || [ -L "$entry" ]; then
+                  diff -qr "./$entry" "/target/$entry"
+                fi
+              done
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: old
+              mountPath: /source
+              readOnly: true
+            - name: new
+              mountPath: /target
+      volumes:
+        - name: old
+          persistentVolumeClaim:
+            claimName: wud-store
+            readOnly: true
+        - name: new
+          persistentVolumeClaim:
+            claimName: wud-store-longhorn

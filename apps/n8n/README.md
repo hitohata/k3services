@@ -20,3 +20,9 @@ recreating the workload; losing it makes saved credentials unreadable.
 The public URL is configured explicitly for editor links and webhooks. The
 gateway terminates TLS and n8n trusts one forwarded-proxy hop, so webhook URLs
 continue to use HTTPS even though Traefik connects to the pod over HTTP.
+
+## Longhorn migration
+
+The [staged migration](../../infrastructure/longhorn/migration.md) retains
+`n8n-data` and copies its contents to `n8n-data-longhorn` (10 Gi).
+The alternative deployment prefers p41 with n100 as fallback.
