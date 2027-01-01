@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../apps/wud
+  - cache.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: wud
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/nodeSelector
+        value:
+          storage.dejima.men/longhorn: "true"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: wud
+      spec:
+        template:
+          spec:
+            affinity:
+              nodeAffinity:
+                preferredDuringSchedulingIgnoredDuringExecution:
+                  - weight: 100
+                    preference:
+                      matchExpressions:
+                        - key: kubernetes.io/hostname
+                          operator: In
+                          values:
+                            - p41
+            volumes:
+              - name: store
+                persistentVolumeClaim:
+                  claimName: wud-store-longhorn

@@ -755,3 +755,10 @@ from encrypted sync data into temporary local storage after 30 seconds
 of inactivity. No Git server is involved. The daily 05:20 UTC backup Job
 shares the database node and keeps 14 CouchDB archives on nfs-client-obsidian
 at /Pi-NAS/obsidian/obsidian-backups. Keep the E2EE passphrase independently.
+
+## Optional WUD and n8n migration
+
+The [Longhorn migration procedure](../infrastructure/longhorn/migration.md)
+keeps each local PVC for rollback. The alternate deployments prefer p41
+and permit n100. p51 does not host these volumes. The default applications
+continue using local storage until a separate, coordinated cutover.

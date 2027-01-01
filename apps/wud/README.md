@@ -41,3 +41,9 @@ The plaintext input file must remain outside this repository. The username may
 remain `admin`, or be changed before sealing. The configured administrator
 credentials are reapplied on each WUD start, so rotate them by updating the
 sealed Secret.
+
+## Longhorn migration
+
+The [staged migration](../../infrastructure/longhorn/migration.md) retains
+`wud-store` and copies its contents to `wud-store-longhorn` (1 Gi).
+The alternative deployment prefers p41 with n100 as fallback.
