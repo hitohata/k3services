@@ -26,3 +26,12 @@ continue to use HTTPS even though Traefik connects to the pod over HTTP.
 The [staged migration](../../infrastructure/longhorn/migration.md) retains
 `n8n-data` and copies its contents to `n8n-data-longhorn` (10 Gi).
 The alternative deployment prefers p41 with n100 as fallback.
+
+Argo CD now targets `infrastructure/longhorn/pause-n8n` (zero replicas).
+The editor, webhooks and scheduled runs are unavailable during the pause.
+Keep senders paused and wait for the old pod to exit before running
+`infrastructure/longhorn/copies/n8n.yaml` once. The new claim can remain
+Pending until the Job starts. Require a successful copy, including the
+original config and SQLite files, and volume release before switching to
+`infrastructure/longhorn/n8n`. To cancel before cutover, wait for the copy
+pod to exit and restore the source path to `apps/n8n`.
