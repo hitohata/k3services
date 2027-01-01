@@ -569,7 +569,9 @@ discarded, without export or migration. See
 | --- | --- | --- |
 | WUD | Cluster-wide container image update monitoring at `https://wud.dejima.men`; LAN alias `http://wud.n100.lan` | K3s `local-path` SQLite PVC on `n100` |
 
-WUD runs on `n100` and uses a read-only ClusterRole to discover Deployments,
+WUD is paused for its Longhorn copy. During the pause, monitoring and the
+web UI are unavailable. The original local claim remains on `n100`.
+When running, WUD uses a read-only ClusterRole to discover Deployments,
 StatefulSets, DaemonSets, CronJobs, Pods, and Nodes across the cluster. It
 checks the pinned container images hourly and only reports available updates;
 it cannot modify workloads. Its SQLite state is operational data and is not
@@ -756,9 +758,9 @@ of inactivity. No Git server is involved. The daily 05:20 UTC backup Job
 shares the database node and keeps 14 CouchDB archives on nfs-client-obsidian
 at /Pi-NAS/obsidian/obsidian-backups. Keep the E2EE passphrase independently.
 
-## Optional WUD and n8n migration
+## WUD and n8n migration
 
 The [Longhorn migration procedure](../infrastructure/longhorn/migration.md)
 keeps each local PVC for rollback. The alternate deployments prefer p41
-and permit n100. p51 does not host these volumes. The default applications
-continue using local storage until a separate, coordinated cutover.
+and permit n100. p51 does not host these volumes. WUD is at zero replicas.
+n8n continues using local storage.

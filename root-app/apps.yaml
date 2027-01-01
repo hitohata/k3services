@@ -228,7 +228,7 @@ spec:
   source:
     repoURL: https://github.com/hitohata/k3services
     targetRevision: HEAD
-    path: apps/wud
+    path: infrastructure/longhorn/pause-wud
   destination:
     server: https://kubernetes.default.svc
     namespace: wud
