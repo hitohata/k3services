@@ -15,3 +15,5 @@ port-forward; the dashboard does not expose a storage administration endpoint.
 The Media group includes Jellyfin, Sonarr, Radarr, Bazarr, and Jellyseerr/Seerr.
 The Arr administration links use LAN hostnames; see
 [the media setup guide](../../docs/media-stack.md).
+
+Productivity links to the private Obsidian Wiki through the gateway.

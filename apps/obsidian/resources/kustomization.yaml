@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - couchdb.yaml
+  - wiki.yaml
+  - backup.yaml
+  - routes.yaml
+configMapGenerator:
+  - name: obsidian-db
+    files:
+      - obsidian.ini
+      - setup.sh
+  - name: obsidian-wiki
+    files:
+      - fetch.mjs
+      - build.sh
+      - default.conf
+  - name: obsidian-backup
+    files:
+      - backup.sh

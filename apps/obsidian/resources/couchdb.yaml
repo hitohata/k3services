@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: obsidian-db
+spec:
+  storageClassName: longhorn-ssd-ha
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: couchdb
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: couchdb
+  template:
+    metadata:
+      labels:
+        app: couchdb
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        storage.dejima.men/longhorn: "true"
+      securityContext:
+        fsGroup: 5984
+      containers:
+        - name: couchdb
+          image: couchdb:3.5.0
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              cp /config/obsidian.ini /opt/couchdb/etc/local.d/
+              exec /docker-entrypoint.sh /opt/couchdb/bin/couchdb
+          ports:
+            - containerPort: 5984
+          env:
+            - name: COUCHDB_USER
+              value: admin
+            - name: COUCHDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: obsidian
+                  key: admin-password
+            - name: SYNC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: obsidian
+                  key: sync-password
+          lifecycle:
+            postStart:
+              exec:
+                command: ["/bin/sh", "/config/setup.sh"]
+          readinessProbe:
+            tcpSocket:
+              port: 5984
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - name: data
+              mountPath: /opt/couchdb/data
+              subPath: couchdb
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: config
+          configMap:
+            name: obsidian-db
+        - name: data
+          persistentVolumeClaim:
+            claimName: obsidian-db
