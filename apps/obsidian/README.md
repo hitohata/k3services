@@ -70,7 +70,9 @@ builds the site. CouchDB continues serving sync requests.
 
 The Wiki defaults match the first desktop client (LiveSync 1.0.59) with
 NFC path identity (pathNormalizationVersion 1), case-insensitive paths,
-E2EE v2 and passphrase-derived IDs. Explicit sync-options take precedence.
+E2EE v2, passphrase-derived IDs and `usePluginSyncV2: true`. The CLI checks
+this compatibility flag even when plugin syncing is disabled. Explicit
+sync-options take precedence.
 If the CLI reports a path identity mismatch, compare the client and Wiki
 settings before retrying. Do not rebuild the remote database to fix it.
 
